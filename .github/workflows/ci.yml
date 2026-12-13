@@ -1,0 +1,61 @@
+name: Spring & Hibernate CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Compile Maven modules (skip tests requiring live MySQL)
+        run: |
+          for pom in \
+            springBootDemo/pom.xml \
+            hibernateAndJpa/pom.xml \
+            hibernateAndJpa2/pom.xml \
+            gky/pom.xml; do
+            echo "Compiling $pom..."
+            mvn -B -f "$pom" compile -DskipTests
+          done
+
+      - name: Verify relative links in README.md
+        run: |
+          python3 - <<'EOF'
+          import os
+          import re
+          import sys
+
+          with open("README.md", "r", encoding="utf-8") as f:
+              content = f.read()
+
+          links = re.findall(r'!?\[[^\]]*\]\(([^)]+)\)', content)
+          broken = []
+          checked = 0
+
+          for target in links:
+              if target.startswith(("http://", "https://", "#")):
+                  continue
+              path = target.split("#", 1)[0]
+              checked += 1
+              if not os.path.exists(path):
+                  broken.append(target)
+
+          print(f"Checked {checked} relative link(s) in README.md.")
+          if broken:
+              print("Broken links found:", broken, file=sys.stderr)
+              sys.exit(1)
+          print("All relative links exist.")
+          EOF

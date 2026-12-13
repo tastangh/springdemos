@@ -1,0 +1,34 @@
+# Build artifacts
+target/
+bin/
+out/
+build/
+*.class
+*.jar
+*.war
+*.ear
+
+# Eclipse & WTP server metadata
+Servers/
+.metadata/
+.classpath
+.project
+.settings/
+
+# IntelliJ IDEA & VS Code
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+
+# Logs, local env & OS junk
+*.log
+.env
+.env.*
+hs_err_pid*
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
